@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的会员中心 · 力健健身</title>
+    <link rel="stylesheet" href="font/iconfont.css">
+    <style>
+        @font-face {
+            font-family: LocalIcons;
+            src: url("fonts/fontawesome.woff2") format("woff2");
+            font-display: block;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #10120f;
+            color: #f4f6ef;
+            font: 16px/1.65 Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        #header {
+            font: 16px/normal "Times New Roman", serif;
+            position: relative;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 760px;
+            height: 80px;
+            padding: 0 10px 0 17px;
+            border: 1px solid #000000;
+            background: #c5f52c;
+            }
+        #header div {
+            flex-shrink: 0;
+            color: #000000;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #cg, #jl { margin-right: 26px; }
+        #logo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+
+        }
+        #logo img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+        #kc { margin-left: auto; }
+        #kc, #js { margin-right: 24px; }
+        #wm { margin-right: 14px; }
+        #user {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+        }
+        #user .iconfont {
+            color: #292735;
+            font-size: 42px;
+        }
+        #header a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        #header a:hover {
+            text-decoration: underline;
+        }
+
+        main, footer {
+            width: min(1120px, 92%);
+            margin: auto;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        main {
+            padding: clamp(26px, 5vw, 70px) 0;
+            min-height: 70vh;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 64px);
+            letter-spacing: -.04em;
+            line-height: 1.1;
+            margin: 12px 0 30px;
+        }
+
+        h2, h3 {
+            line-height: 1.35;
+            margin: 8px 0;
+        }
+
+        p {
+            color: #bac1b4;
+        }
+
+        .crumb, small {
+            color: #b8c4ab;
+        }
+
+        .crumb a:hover {
+            text-decoration: underline;
+        }
+
+        .icon {
+            font-family: LocalIcons;
+            font-style: normal;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+            gap: 18px;
+        }
+
+        .panel, article {
+            background: #1c201b;
+            border: 1px solid #353c31;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+            align-items: start;
+        }
+
+        .photo {
+            width: 100%;
+            height: clamp(260px, 40vw, 440px);
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button, .button {
+            display: inline-block;
+            padding: 9px 18px;
+            border: 1px solid #869579;
+            border-radius: 24px;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .primary, button[aria-pressed="true"] {
+            background: #c5f52c;
+            color: #151914;
+            border-color: #c5f52c;
+        }
+
+        button:hover, .button:hover {
+            transform: translateY(-2px);
+            background: #dbff79;
+            color: #101210;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            margin: 5px 0 16px;
+            padding: 10px;
+            border-radius: 7px;
+            color: #fff;
+            border: 1px solid #65735d;
+            background: #161a15;
+        }
+
+        :focus-visible {
+            outline: 3px solid #84bbff;
+            outline-offset: 3px;
+        }
+
+        input:focus {
+            border-color: #c5f52c;
+        }
+
+        footer {
+            border-top: 1px solid #394034;
+            color: #aab2a4;
+            padding: 24px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: .2;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 740px) {
+            .split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before {
+                animation-duration: 0s !important;
+                transition-duration: 0s !important;
+            }
+        }
+
+        #records article {
+            border-left: 3px solid #c5f52c;
+            margin: 14px 0;
+        }
+    </style>
+    <script src="js/fitness.js" defer></script>
+</head>
+<body>
+    <nav id="header" aria-label="主导航">
+        <div id="cg"><a href="index.html">首页</a></div>
+        <div id="jl"><a href="coaches.html">教练团队</a></div>
+        <div id="hy"><a href="plans.html">会员方案</a></div>
+        <a id="logo" href="index.html"><img src="images/lijian_logo_final.png" alt="lijian_logo"></a>
+        <div id="kc"><a href="schedule.html">课程预约</a></div>
+        <div id="js"><a href="detail.html">课程介绍</a></div>
+        <div id="wm"><a href="venue.html">关于我们</a></div>
+        <a id="user" href="profile.html" aria-current="page" aria-label="我的会员中心"><i class="iconfont icon-geren" aria-hidden="true"></i></a>
+    </nav>
+    <main>
+        <div class="crumb"><a href="index.html">首页</a> / 我的会员中心</div>
+        <h1>我的会员中心</h1>
+        <form class="panel" id="login-form" hidden>
+    <h2>登录会员中心</h2>
+    <p>课程项目演示，请使用专用密码。</p>
+    <label>账号<input id="username" required pattern="[A-Za-z0-9_]{3,24}" title="3–24位字母、数字或下划线" autocomplete="username"></label>
+    <label>密码<input id="password" type="password" required minlength="6" maxlength="72" autocomplete="current-password"></label>
+    <button class="primary" value="login">登录</button>
+    <button value="register">注册并登录</button>
+</form>
+<section id="member" hidden>
+    <p id="member-info"></p>
+    <button id="logout" type="button">退出登录</button>
+    <div class="split">
+            <form class="panel">
+                <h2><i class="icon" aria-hidden="true">&#xf007;</i> 个人设置</h2>
+                <label>预约默认称呼<input id="name" maxlength="24" required></label>
+                <label>感兴趣的训练方向<select id="goal"><option>基础体能</option><option>力量训练</option><option>身心舒展</option><option>有氧耐力</option></select></label>
+                <button class="primary">保存设置</button>
+            </form>
+            <section class="panel">
+                <h2><i class="icon" aria-hidden="true">&#xf073;</i> 我的预约</h2>
+                <div id="records"></div>
+                <a class="button" href="schedule.html">浏览课程</a>
+            </section>
+        </div>
+        </section>
+        <p role="status" id="message"></p>
+    </main>
+    <footer>力健健身 · 大连星海广场馆</footer>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const message = document.querySelector("#message");
+            const login = document.querySelector("#login-form");
+            const user = currentUser();
+            if (!user) {
+                login.hidden = false;
+                login.onsubmit = async event => {
+                    event.preventDefault();
+                    const username = document.querySelector("#username").value.toLowerCase();
+                    const password = document.querySelector("#password").value;
+                    const key = "lijian.account." + username;
+                    try {
+                        const hash = await passwordHash(username, password);
+                        const saved = localStorage.getItem(key);
+                        if (event.submitter.value === "register") {
+                            if (saved) {
+                                message.textContent = "账号已存在，请直接登录。";
+                                return;
+                            }
+                            localStorage.setItem(key, hash);
+                        } else if (saved !== hash) {
+                            message.textContent = "账号或密码不正确。";
+                            return;
+                        }
+                        sessionStorage.setItem("lijian.user", username);
+                        location.href = params.get("from") === "plans" ? "plans.html" : "profile.html";
+                    } catch {
+                        message.textContent = "登录失败，请使用 Live Server 打开项目并检查浏览器存储设置。";
+                    }
+                };
+                return;
+            }
+            document.querySelector("#member").hidden = false;
+            const membership = readSaved("membership", null);
+            document.querySelector("#member-info").textContent = user + " · " +
+                (membership ? "当前方案：" + membership.plan + " · 最近充值 ¥" + membership.price : "暂未充值会员方案");
+            document.querySelector("#logout").onclick = () => {
+                sessionStorage.removeItem("lijian.user");
+                location.href = "profile.html";
+            };
+            const name = document.querySelector("#name");
+            const goal = document.querySelector("#goal");
+            function render() {
+                const list = document.querySelector("#records");
+                const records = readSaved("bookings", []);
+                list.replaceChildren();
+                if (!records.length) list.textContent = "暂无预约，选一节喜欢的课程开始吧。";
+                for (const record of records) {
+                    const item = courses.find(entry => entry.id === record.course);
+                    if (!item) continue;
+                    const card = document.createElement("article");
+                    const title = document.createElement("h3");
+                    title.textContent = item.title;
+                    const detail = document.createElement("p");
+                    detail.textContent = [record.date, item.time, item.room, record.name].join(" · ");
+                    const cancel = document.createElement("button");
+                    cancel.textContent = "取消预约";
+                    cancel.onclick = () => {
+                        if (!confirm("确定取消这场" + item.title + "吗？")) return;
+                        try {
+                            const latest = readSaved("bookings", []);
+                            save("bookings", latest.filter(row => row.course !== item.id || row.date !== record.date));
+                            render();
+                            message.textContent = "预约已取消。";
+                        } catch {
+                            message.textContent = "取消失败，请检查浏览器存储设置。";
+                        }
+                    };
+                    card.append(title, detail, cancel);
+                    list.append(card);
+                }
+            }
+            try {
+                name.value = readSaved("name", "");
+                goal.value = readSaved("goal", "基础体能");
+                render();
+            } catch {
+                message.textContent = "无法读取记录，请检查浏览器存储设置。";
+            }
+            document.querySelector("#member form").onsubmit = event => {
+                event.preventDefault();
+                if (!name.value.trim()) {
+                    message.textContent = "请填写称呼。";
+                    return;
+                }
+                try {
+                    save("name", name.value.trim());
+                    save("goal", goal.value);
+                    message.textContent = "个人设置已保存。";
+                } catch {
+                    message.textContent = "未能保存设置，请检查浏览器存储设置。";
+                }
+            };
+        });
+    </script>
+</body>
+</html>

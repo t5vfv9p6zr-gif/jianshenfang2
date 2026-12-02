@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>确认预约 · 力健健身</title>
+    <link rel="stylesheet" href="font/iconfont.css">
+    <style>
+        @font-face {
+            font-family: LocalIcons;
+            src: url("fonts/fontawesome.woff2") format("woff2");
+            font-display: block;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #10120f;
+            color: #f4f6ef;
+            font: 16px/1.65 Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        #header {
+            font: 16px/normal "Times New Roman", serif;
+            position: relative;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 760px;
+            height: 80px;
+            padding: 0 10px 0 17px;
+            border: 1px solid #000000;
+            background: #c5f52c;
+            }
+        #header div {
+            flex-shrink: 0;
+            color: #000000;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #cg, #jl { margin-right: 26px; }
+        #logo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+
+        }
+        #logo img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+        #kc { margin-left: auto; }
+        #kc, #js { margin-right: 24px; }
+        #wm { margin-right: 14px; }
+        #user {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+        }
+        #user .iconfont {
+            color: #292735;
+            font-size: 42px;
+        }
+        #header a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        #header a:hover {
+            text-decoration: underline;
+        }
+
+        main, footer {
+            width: min(1120px, 92%);
+            margin: auto;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        main {
+            padding: clamp(26px, 5vw, 70px) 0;
+            min-height: 70vh;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 64px);
+            letter-spacing: -.04em;
+            line-height: 1.1;
+            margin: 12px 0 30px;
+        }
+
+        h2, h3 {
+            line-height: 1.35;
+            margin: 8px 0;
+        }
+
+        p {
+            color: #bac1b4;
+        }
+
+        .crumb, small {
+            color: #b8c4ab;
+        }
+
+        .crumb a:hover {
+            text-decoration: underline;
+        }
+
+        .icon {
+            font-family: LocalIcons;
+            font-style: normal;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+            gap: 18px;
+        }
+
+        .panel, article {
+            background: #1c201b;
+            border: 1px solid #353c31;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+            align-items: start;
+        }
+
+        .photo {
+            width: 100%;
+            height: clamp(260px, 40vw, 440px);
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button, .button {
+            display: inline-block;
+            padding: 9px 18px;
+            border: 1px solid #869579;
+            border-radius: 24px;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .primary, button[aria-pressed="true"] {
+            background: #c5f52c;
+            color: #151914;
+            border-color: #c5f52c;
+        }
+
+        button:hover, .button:hover {
+            transform: translateY(-2px);
+            background: #dbff79;
+            color: #101210;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            margin: 5px 0 16px;
+            padding: 10px;
+            border-radius: 7px;
+            color: #fff;
+            border: 1px solid #65735d;
+            background: #161a15;
+        }
+
+        :focus-visible {
+            outline: 3px solid #84bbff;
+            outline-offset: 3px;
+        }
+
+        input:focus {
+            border-color: #c5f52c;
+        }
+
+        footer {
+            border-top: 1px solid #394034;
+            color: #aab2a4;
+            padding: 24px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: .2;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 740px) {
+            .split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before {
+                animation-duration: 0s !important;
+                transition-duration: 0s !important;
+            }
+        }
+
+        .ticket {
+            background: linear-gradient(135deg, #c5f52c, #94c649);
+            color: #182010;
+            padding: 32px;
+            border-radius: 18px;
+            border-bottom: 4px dashed #10120f;
+        }
+
+        .ticket p, .ticket small {
+            color: #26331c;
+        }
+    </style>
+    <script src="js/fitness.js" defer></script>
+</head>
+<body>
+    <nav id="header" aria-label="主导航">
+        <div id="cg"><a href="index.html">首页</a></div>
+        <div id="jl"><a href="coaches.html">教练团队</a></div>
+        <div id="hy"><a href="plans.html">会员方案</a></div>
+        <a id="logo" href="index.html"><img src="images/lijian_logo_final.png" alt="lijian_logo"></a>
+        <div id="kc"><a href="schedule.html">课程预约</a></div>
+        <div id="js"><a href="detail.html">课程介绍</a></div>
+        <div id="wm"><a href="venue.html">关于我们</a></div>
+        <a id="user" href="profile.html" aria-label="我的会员中心"><i class="iconfont icon-geren" aria-hidden="true"></i></a>
+    </nav>
+    <main>
+        <div class="crumb"><a href="index.html">首页</a> / 确认预约</div>
+        <h1>确认预约</h1>
+        <div class="split">
+            <section class="ticket">
+                <small>LIJIAN FITNESS / 团课入场信息</small>
+                <h2 id="title"></h2>
+                <p id="session"></p>
+                <p id="room"></p>
+                <a class="button" href="schedule.html">重新选择场次</a>
+            </section>
+            <form class="panel">
+                <h2>预约人信息</h2>
+                <label>称呼<input id="name" required maxlength="24" autocomplete="given-name"></label>
+                <p>预约记录保存在当前浏览器，可在“我的”中查看或取消。</p>
+                <button class="primary">确认预约</button>
+                <p id="status" role="status"></p>
+                <a id="mine" class="button" href="profile.html" hidden>查看我的预约 →</a>
+            </form>
+        </div>
+    </main>
+    <footer>力健健身 · 大连星海广场馆</footer>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const date = nextDate(course);
+            document.querySelector("#title").textContent = course.title;
+            document.querySelector("#session").textContent = date + " · " + course.time + " · 45 分钟";
+            document.querySelector("#room").textContent = course.room + " / " + course.coach;
+            const name = document.querySelector("#name");
+            const status = document.querySelector("#status");
+            try {
+                name.value = readSaved("name", "");
+            } catch {
+                status.textContent = "浏览器存储不可用，请使用允许本地存储的浏览器。";
+            }
+            document.querySelector("form").onsubmit = event => {
+                event.preventDefault();
+                if (!name.value.trim()) {
+                    status.textContent = "请填写预约人称呼。";
+                    name.focus();
+                    return;
+                }
+                try {
+                    const records = readSaved("bookings", []);
+                    const exists = records.some(item => item.course === course.id && item.date === date);
+                    if (!exists) {
+                        records.push({ course: course.id, date, name: name.value.trim() });
+                        save("bookings", records);
+                    }
+                    status.textContent = exists ? "你已经预约了这一场。" : "预约成功，请提前十分钟签到。";
+                    document.querySelector("#mine").hidden = false;
+                } catch {
+                    status.textContent = "保存失败，请检查浏览器存储设置后重试。";
+                }
+            };
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>力健健身</title>
+    <link rel="stylesheet" href="font/iconfont.css">
+    <style>
+        body {
+            margin: 0;
+            background-color: black;
+        }
+        #header {
+            font: 16px/normal;
+            position: relative;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 760px;
+            height: 80px;
+            padding: 0 10px 0 17px;
+            border: 1px solid #000000;
+            background: #c5f52c;
+            }
+        #header div {
+            flex-shrink: 0;
+            color: #000000;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #cg, #jl { margin-right: 26px; }
+        #logo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+
+        }
+        #logo img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+        #kc { margin-left: auto; }
+        #kc, #js { margin-right: 24px; }
+        #wm { margin-right: 14px; }
+        #user {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+        }
+        #user .iconfont {
+            color: #292735;
+            font-size: 42px;
+        }
+        #header a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        #header a:hover {
+            text-decoration: underline;
+        }
+
+        .yingyezhanshi{
+            width: 90%;
+            border: 1px solid black;
+            min-width: 700px;
+            height: 480px;
+            margin: 5px 3% 5px 3%;
+            border-radius: 10px;
+            background-image: url(images/mentou.png);
+            background-size: 100% 100%;
+        }
+        /* 以大盒子为定位参照，原来的尺寸和背景保持不变 */
+        .yingyezhanshi { position: relative; }
+        .yingyezhanshi > div { position: absolute; }
+        .weizhi, .yilian {
+            top: 26px;
+            padding: 6px 12px;
+            border: 1px solid #444;
+            border-radius: 20px;
+            color: #ddd;
+            font-size: 12px;
+        }
+        .weizhi { left: 28px; }
+        .yilian { left: 165px; }
+        .shijian {
+            top: 26px;
+            right: 16px;
+            padding: 6px 12px;
+            border: 2px solid #c5f52c;
+            border-radius: 20px;
+            color: #000000;
+            font-size:14px;
+        }
+        .xuanyand {
+            top: 90px;
+            left: 28px;
+            width: 410px;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+        .ljjs {
+            margin: 0 0 16px;
+            color: #c5f52c;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .p_xy {
+            margin: 0 0 16px;
+            color: white;
+            font-size: 52px;
+            line-height: 1.05;
+            font-weight: bold;
+        }
+        .p_xy span { color: #c5f52c; }
+        .p_js {
+            margin: 0 0 22px;
+            color: #bbb;
+            font-size: 14px;
+            line-height: 24px;
+        }
+        .action {
+            position: absolute;
+            left: 28px;
+            bottom: 32px;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+        .action button, .jlyy button, .gdjl button {
+            padding: 13px 22px;
+            border: 1px solid #444;
+            border-radius: 26px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .benzhoukecheng {
+            margin-right: 10px;
+            background: #c5f52c;
+            color: #111;
+        }
+        .changguanshijing {
+            background: #171717;
+            color: white;
+        }
+        .benzhoukecheng:hover { background: #d7ff60; }
+        .changguanshijing:hover { background: #333; }
+        .pinfen {
+            display: flex;
+            right: 28px;
+            bottom: 24px;
+            padding: 16px 20px;
+            border: 1px solid #444;
+            border-radius: 18px;
+            background: #111c;
+            color: white;
+            font-size: 16px;
+        }
+        .pinfen div {
+            padding: 0 16px;
+            text-align: center;
+        }
+        .pinfen div + div {
+            border-left: 1px solid #666;
+        }
+        .pinfen strong {
+            display: block;
+            font-size: 18px;
+            line-height: 24px;
+        }
+        .pinfen span {
+            display: block;
+            color: #aaa;
+            font-size: 12px;
+            line-height: 20px;
+        }
+        /* 教练展示区 */
+        .jlzs {
+            box-sizing: border-box;
+            width: 90%;
+            min-width: 700px;
+            height: 470px;
+            margin: 20px 3% 0;
+            padding: 24px 22px;
+            border: 1px solid #303234;
+            border-radius: 28px;
+            background-color: #171717;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+        .jlzs h2 {
+            position: relative;
+            margin: 0 0 12px;
+            padding-left: 14px;
+            color: #eee;
+            font-size: 20px;
+        }
+        .jlzs h2::before {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 0;
+            width: 4px;
+            height: 18px;
+            border-radius: 3px;
+            background: #c5f52c;
+        }
+        .jlzs p {
+            margin: 0;
+            color: #90948d;
+            font-size: 13px;
+        }
+        /* 用负边距将并列的图片盒子移到展示区内部 */
+        .jlzp {
+            position: relative;
+            left: 22px;
+            box-sizing: border-box;
+            width: 260px;
+            height: 324px;
+            margin: -376px 0 72px 3%;
+            border: 1px solid #343735;
+            border-radius: 22px;
+            overflow: hidden;
+            background: #101211;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+        .jlzp img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* 照片底部压暗，方便阅读教练信息 */
+        .jlzp::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(transparent, #080a09);
+        }
+        .jlzp p {
+            position: absolute;
+            z-index: 1;
+            top: 12px;
+            left: 14px;
+            margin: 0;
+            padding: 5px 13px;
+            border: 1px solid #566b23;
+            border-radius: 18px;
+            background: #151b10b3;
+            color: #d5e797;
+            font-size: 12px;
+        }
+        .jlzp span {
+            position: absolute;
+            z-index: 1;
+            left: 16px;
+            color: #eee;
+        }
+        .jlzp span:nth-of-type(1) {
+            bottom: 72px;
+            padding: 4px 10px;
+            border: 1px solid #566b23;
+            border-radius: 16px;
+            background: #34451b;
+            color: #d5e797;
+            font-size: 12px;
+        }
+        .jlzp span:nth-of-type(2) {
+            bottom: 38px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .jlzp span:nth-of-type(3) {
+            bottom: 17px;
+            color: #b4b8b0;
+            font-size: 12px;
+        }
+        /* 主推教练介绍，放在照片右侧 */
+        .jlwzl {
+            position: relative;
+            box-sizing: border-box;
+            min-height: 412px;
+            margin: -432px 7% 20px 3%;
+            padding-left: 332px;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #c5f52c;
+        }
+        .jlwzl h2 {
+            margin: 18px 0;
+            font-size: 24px;
+            color: #fff;
+        }
+        .jlwzl p {
+            margin: 0 0 16px;
+            color: #8d8b8b;
+        }
+        .jlwzl ul {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0;
+            padding-left: 22px;
+        }
+        .jlwzl li {
+            margin-right: 36px;
+            margin-bottom: 10px;
+            color: #d3d3d3;
+        }
+        .jlyy, .gdjl {
+            display: inline-block;
+            vertical-align: top;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+        .jlyy {
+            margin-right: 10px;
+        }
+        .jlyy button {
+            background: #c5f52c;
+            color: #111;
+        }
+        .jlyy button:hover {
+            background: #d7ff60;
+        }
+        .gdjl button {
+            background: rgb(59, 59, 59);
+            border-color: black;
+            color: #d6d6d6;
+        }
+        .jlyy, .gdjl {
+            position: relative;
+        }
+
+        @media (max-width: 850px) {
+            .yingyezhanshi, .jlzs {
+                min-width: 0;
+                width: 94%;
+            }
+            .yingyezhanshi {
+                height: auto;
+                box-sizing: border-box;
+                padding: 20px;
+                background-size: cover;
+                background-position: center;
+                background-image: linear-gradient(90deg, #101210ed, #10121080), url(images/mentou.png);
+            }
+            .yingyezhanshi > div {
+                position: static;
+            }
+            .weizhi, .yilian, .shijian {
+                display: inline-block;
+                margin-bottom: 6px;
+            }
+            .shijian {
+                color: white;
+            }
+            .xuanyand {
+                width: auto;
+                margin: 18px 0;
+            }
+            .pinfen {
+                display: flex;
+                justify-content: center;
+                margin-top: 16px;
+            }
+            .jlzs {
+                height: auto;
+            }
+            .jlzp {
+                left: 0;
+                margin: 16px 3%;
+                max-width: 94%;
+            }
+            .jlwzl {
+                padding: 0;
+                margin: 16px 4%;
+                min-height: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!--                导航栏                   -->
+    <nav id="header" aria-label="主导航">
+        <div id="cg"><a href="index.html" aria-current="page">首页</a></div>
+        <div id="jl"><a href="coaches.html">教练团队</a></div>
+        <div id="hy"><a href="plans.html">会员方案</a></div>
+        <a id="logo" href="index.html"><img src="images/lijian_logo_final.png" alt="lijian_logo"></a>
+        <div id="kc"><a href="schedule.html">课程预约</a></div>
+        <div id="js"><a href="detail.html">课程介绍</a></div>
+        <div id="wm"><a href="venue.html">关于我们</a></div>
+        <a id="user" href="profile.html" aria-label="我的会员中心"><i class="iconfont icon-geren" aria-hidden="true"></i></a>
+    </nav>
+    <!--      主栏场馆信息     -->
+    <div class="yingyezhanshi">
+        <div class="weizhi">大连·星海广场</div>
+        <div class="yilian">今日已练210人</div>
+        <div class="shijian">&nbsp;营业中·8:00-22:00&nbsp;</div>
+        <div class="xuanyand">
+            <p class="ljjs">Lijian Fitness·力健健身</p>
+            <h1 class="p_xy">把训练<br>练成<span>习惯</span>。</h1>
+            <p class="p_js">3000㎡ 自由训练区 · 12 位认证教练 · 每周 46 节团课。<br>查看精选团课排期，预约后可在会员中心管理记录。</p>
+        </div>
+        <div class="action">
+            <button type="button" class="benzhoukecheng" onclick="location.href='schedule.html'">近期课程</button>
+            <button type="button" class="changguanshijing" onclick="location.href='venue.html'">场馆实景</button>
+        </div>
+        <div class="pinfen">
+            <div><strong>4.8</strong><span>评分</span></div>
+            <div><strong>2400+</strong><span>入会会员</span></div>
+            <div><strong>46</strong><span>每周课程</span></div>
+        </div>
+    </div>      
+    <!--               教练展示栏           -->
+     <div class="jlzs">
+        <h2>教练展示</h2>
+        <p>12位健身教练，下面为本周主推教练</p>
+     </div>
+     <!-- 图片栏      -->
+     <div class="jlzp">
+        <p>本周主推</p>
+        <img src="images/周启峰-力量训练.jpg" alt="周启峰-力量训练">
+        <span>力量与体力</span><span>周启峰</span><span>NSCA-CSCS·9年执教</span>
+     </div>
+     <!-- 主推教练栏 -->
+    <div class="jlwzl">
+        <span>本期主推教练</span>
+        <h2>"重量不会说谎，动作会。"</h2>
+        <p>前省举重队体能教练，专注力量周期化与技术重塑。带过 1,200+ 名学员完成第一个标准深蹲与硬拉，擅长把“练不动”拆成每天可执行的小步骤。</p>
+        <ul >
+            <li>杠铃技术</li>
+            <li>力量周期化</li>
+            <li>体态矫正</li>
+            <li>增肌减脂</li>
+        </ul>
+      <div class="jlyy"><button type="button" onclick="location.href='booking.html?course=strength'">预约课程</button></div>
+      <div class="gdjl"><button type="button" onclick="location.href='coaches.html'">查看更多教练</button></div>
+    </div>
+    <footer>
+        <p>力健健身 版权所有|线上预约系统</p>
+    </footer>
+</body>
+</html>

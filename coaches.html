@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>教练团队 · 力健健身</title>
+    <link rel="stylesheet" href="font/iconfont.css">
+    <style>
+        @font-face {
+            font-family: LocalIcons;
+            src: url("fonts/fontawesome.woff2") format("woff2");
+            font-display: block;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #10120f;
+            color: #f4f6ef;
+            font: 16px/1.65 Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        #header {
+            font: 16px/normal "Times New Roman", serif;
+            position: relative;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 760px;
+            height: 80px;
+            padding: 0 10px 0 17px;
+            border: 1px solid #000000;
+            background: #c5f52c;
+            }
+        #header div {
+            flex-shrink: 0;
+            color: #000000;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #cg, #jl { margin-right: 26px; }
+        #logo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+
+        }
+        #logo img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+        #kc { margin-left: auto; }
+        #kc, #js { margin-right: 24px; }
+        #wm { margin-right: 14px; }
+        #user {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+        }
+        #user .iconfont {
+            color: #292735;
+            font-size: 42px;
+        }
+        #header a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        #header a:hover {
+            text-decoration: underline;
+        }
+
+        main, footer {
+            width: min(1120px, 92%);
+            margin: auto;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        main {
+            padding: clamp(26px, 5vw, 70px) 0;
+            min-height: 70vh;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 64px);
+            letter-spacing: -.04em;
+            line-height: 1.1;
+            margin: 12px 0 30px;
+        }
+
+        h2, h3 {
+            line-height: 1.35;
+            margin: 8px 0;
+        }
+
+        p {
+            color: #bac1b4;
+        }
+
+        .crumb, small {
+            color: #b8c4ab;
+        }
+
+        .crumb a:hover {
+            text-decoration: underline;
+        }
+
+        .icon {
+            font-family: LocalIcons;
+            font-style: normal;
+        }
+
+
+        .coach-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+
+        .coach-grid > figure {
+            min-width: 0;
+        }
+
+        .panel, article {
+            background: #1c201b;
+            border: 1px solid #353c31;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+.photo {
+            width: 100%;
+            height: clamp(260px, 40vw, 440px);
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button, .button {
+            display: inline-block;
+            padding: 9px 18px;
+            border: 1px solid #869579;
+            border-radius: 24px;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .primary, button[aria-pressed="true"] {
+            background: #c5f52c;
+            color: #151914;
+            border-color: #c5f52c;
+        }
+
+        button:hover, .button:hover {
+            transform: translateY(-2px);
+            background: #dbff79;
+            color: #101210;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            margin: 5px 0 16px;
+            padding: 10px;
+            border-radius: 7px;
+            color: #fff;
+            border: 1px solid #65735d;
+            background: #161a15;
+        }
+
+        :focus-visible {
+            outline: 3px solid #84bbff;
+            outline-offset: 3px;
+        }
+
+        input:focus {
+            border-color: #c5f52c;
+        }
+
+        footer {
+            border-top: 1px solid #394034;
+            color: #aab2a4;
+            padding: 24px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: .2;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before {
+                animation-duration: 0s !important;
+                transition-duration: 0s !important;
+            }
+        }
+
+        figure {
+            position: relative;
+            margin: 0;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+
+        figure img {
+            width: 100%;
+            height: 320px;
+            display: block;
+            object-fit: cover;
+            object-position: top;
+            transition: transform .4s;
+        }
+
+        figure:hover,
+        figure:focus-within {
+            outline: 3px solid #c5f52c;
+            box-shadow: 0 6px 20px #c5f52c55;
+        }
+
+        figure:hover img,
+        figure:focus-within img {
+            transform: scale(1.12);
+        }
+
+        figcaption {
+            position: absolute;
+            inset: auto 0 0;
+            padding: 42px 18px 14px;
+            background: linear-gradient(transparent, #101210ed 55%);
+        }
+
+        figcaption a {
+            color: #c5f52c;
+        }
+    </style>
+    <script src="js/fitness.js" defer></script>
+</head>
+<body>
+    <nav id="header" aria-label="主导航">
+        <div id="cg"><a href="index.html">首页</a></div>
+        <div id="jl"><a href="coaches.html" aria-current="page">教练团队</a></div>
+        <div id="hy"><a href="plans.html">会员方案</a></div>
+        <a id="logo" href="index.html"><img src="images/lijian_logo_final.png" alt="lijian_logo"></a>
+        <div id="kc"><a href="schedule.html">课程预约</a></div>
+        <div id="js"><a href="detail.html">课程介绍</a></div>
+        <div id="wm"><a href="venue.html">关于我们</a></div>
+        <a id="user" href="profile.html" aria-label="我的会员中心"><i class="iconfont icon-geren" aria-hidden="true"></i></a>
+    </nav>
+    <main>
+        <div class="crumb"><a href="index.html">首页</a> / 教练团队</div>
+        <h1>教练团队</h1>
+        <div class="coach-grid">
+            <figure>
+                <img src="images/周启峰-力量训练.jpg" loading="lazy" alt="周启峰教练">
+                <figcaption>
+                    <small>力量训练</small>
+                    <h2>周启峰</h2>
+                    <a href="detail.html?course=strength">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/林舒宁-瑜伽.jpg" loading="lazy" alt="林舒宁教练">
+                <figcaption>
+                    <small>瑜伽</small>
+                    <h2>林舒宁</h2>
+                    <a href="detail.html?course=yoga">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/许晨曦-动感单车.jpg" loading="lazy" alt="许晨曦教练">
+                <figcaption>
+                    <small>动感单车</small>
+                    <h2>许晨曦</h2>
+                    <a href="detail.html?course=cycle">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/陈锐-拳击.jpg" loading="lazy" alt="陈锐教练">
+                <figcaption>
+                    <small>拳击</small>
+                    <h2>陈锐</h2>
+                    <a href="detail.html?course=boxing">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/沈若琳-普拉提.jpg" loading="lazy" alt="沈若琳教练">
+                <figcaption>
+                    <small>普拉提</small>
+                    <h2>沈若琳</h2>
+                    <a href="detail.html?course=pilates">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/赵劲松-HIIT.jpg" loading="lazy" alt="赵劲松教练">
+                <figcaption>
+                    <small>HIIT</small>
+                    <h2>赵劲松</h2>
+                    <a href="detail.html?course=hiit">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/高峻-CrossFit.jpg" loading="lazy" alt="高峻教练">
+                <figcaption>
+                    <small>CrossFit</small>
+                    <h2>高峻</h2>
+                    <a href="detail.html?course=crossfit">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/韩飞-搏击操.jpg" loading="lazy" alt="韩飞教练">
+                <figcaption>
+                    <small>搏击操</small>
+                    <h2>韩飞</h2>
+                    <a href="detail.html?course=combat">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/梁浩宇-功能性训练.jpg" loading="lazy" alt="梁浩宇教练">
+                <figcaption>
+                    <small>功能性训练</small>
+                    <h2>梁浩宇</h2>
+                    <a href="detail.html?course=functional">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/苏雅晴-形体塑造.jpg" loading="lazy" alt="苏雅晴教练">
+                <figcaption>
+                    <small>形体塑造</small>
+                    <h2>苏雅晴</h2>
+                    <a href="detail.html?course=shape">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/唐悦-舞蹈健身.jpg" loading="lazy" alt="唐悦教练">
+                <figcaption>
+                    <small>舞蹈健身</small>
+                    <h2>唐悦</h2>
+                    <a href="detail.html?course=dance">查看授课 →</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <img src="images/叶敏-TRX悬吊.jpg" loading="lazy" alt="叶敏教练">
+                <figcaption>
+                    <small>TRX悬吊</small>
+                    <h2>叶敏</h2>
+                    <a href="detail.html?course=trx">查看授课 →</a>
+                </figcaption>
+            </figure>
+        </div>
+    </main>
+    <footer>力健健身 · 大连星海广场馆</footer>
+</body>
+</html>
