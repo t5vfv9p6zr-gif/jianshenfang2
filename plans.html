@@ -252,6 +252,15 @@
             padding-left: 20px;
             margin: 24px 0;
         }
+        .grid article.current-plan {
+            outline: 2px solid #bbf32e;
+            outline-offset: -2px;
+        }
+
+        .plan-state {
+            color: #bbf32e;
+            font-weight: bold;
+        }
     </style>
     <script src="js/fitness.js" defer></script>
 </head>
@@ -269,50 +278,122 @@
     <main>
         <div class="crumb"><a href="index.html">首页</a> / 会员方案</div>
         <h1>会员方案</h1>
-        <p>登录后可选择会员方案进行模拟充值，费用为课堂演示价格。</p>
+        <p>登录后可模拟开通会员方案。下列金额仅供课堂演示，不实际扣款。</p>
+        <p id="plan-summary" role="status"></p>
+        <p id="plan-session" hidden></p>
+        <p id="recharge-message" role="status"></p>
+        <a id="continue-booking" class="button primary" href="schedule.html" hidden>去约课</a>
         <div class="grid">
             <article>
                 <small>第一次来馆</small>
                 <h2>单次体验</h2><p>¥39 / 次</p>
-                <ul><li>一次团课体验</li><li>跟随教练熟悉场地与器械</li></ul>
+                <ul><li>可预约一次；开课前取消可恢复次数</li><li>跟随教练熟悉场地与器械</li></ul>
                 <button class="primary" type="button">充值此方案</button>
             </article>
             <article>
                 <small>每周固定训练</small>
                 <h2>月度训练</h2><p>¥199 / 月</p>
-                <ul><li>按月安排训练</li><li>自由训练与团课搭配</li></ul>
+                <ul><li>自开通起 30 天内可预约</li><li>自由训练与团课搭配</li></ul>
                 <button class="primary" type="button">充值此方案</button>
             </article>
             <article>
                 <small>已有规律训练习惯</small>
                 <h2>长期训练</h2><p>¥999 / 半年</p>
-                <ul><li>持续跟进训练</li><li>分阶段调整训练安排</li></ul>
+                <ul><li>自开通起 180 天内可预约</li><li>分阶段调整训练安排</li></ul>
                 <button class="primary" type="button">充值此方案</button>
             </article>
         </div>
-        <p id="recharge-message" role="status"></p>
+
     </main>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const prices = [39, 199, 999];
             const message = document.querySelector("#recharge-message");
-            document.querySelectorAll(".grid article button").forEach((button, index) => {
-                button.onclick = () => {
+            const summary = document.querySelector("#plan-summary");
+            const next = document.querySelector("#continue-booking");
+            const pending = courses.find(item => item.id === params.get("course"));
+            const date = pending ? selectedDate(pending) : null;
+            const query = date ? sessionQuery(pending, date) : "";
+            const session = document.querySelector("#plan-session");
+            if (pending) {
+                session.textContent = date
+                    ? "你选中的场次：" + pending.title + " · " + date + " " + pending.time + "。首次约课可选单次体验。"
+                    : "原场次链接无效，请在课程排期中重选。";
+                session.hidden = false;
+            }
+            const cards = [...document.querySelectorAll(".grid article")];
+
+            function showPlan() {
+                try {
+                    const user = currentUser();
+                    const membership = user ? readSaved("membership", null) : null;
+                    const bookings = user ? readSaved("bookings", []) : [];
+                    summary.textContent = user
+                        ? "当前会员：" + memberSummary(membership, bookings)
+                        : "未登录：可以浏览方案，开通前需要登录。";
+
+                    cards.forEach((card, index) => {
+                        const selected = Boolean(membership && membership.id && membership.key === memberPlans[index].key);
+                        card.classList.toggle("current-plan", selected);
+                        let badge = card.querySelector(".plan-state");
+                        if (!badge) {
+                            badge = document.createElement("p");
+                            badge.className = "plan-state";
+                            badge.textContent = "当前方案";
+                            card.querySelector("h2").after(badge);
+                        }
+                        badge.hidden = !selected;
+                        card.querySelector("button").textContent = !user
+                            ? "登录后开通"
+                            : selected ? "重新开通" : "开通此方案";
+                    });
+
+                    const classStart = date ? classTime(date, pending) : null;
+                    if (pending && (!date || classStart <= Date.now())) {
+                        if (date) session.textContent = "原场次已开始，开通方案后可重新选择其他场次。";
+                        next.hidden = false;
+                        next.href = "schedule.html";
+                        next.textContent = "返回排期重选";
+                    } else {
+                        const problem = memberStatus(membership, bookings, classStart);
+                        next.hidden = !user || Boolean(problem);
+                        next.href = query ? "booking.html?" + query : "schedule.html";
+                        next.textContent = query ? "继续预约刚才的课程" : "去约课";
+                        if (date && user && membership && !memberStatus(membership, bookings) && problem) {
+                            session.textContent = "你选中的场次：" + pending.title + " · " + date + " " + pending.time + "。" + problem;
+                            next.href = "schedule.html";
+                            next.textContent = "返回排期重选";
+                            next.hidden = false;
+                        }
+                    }
+                } catch {
+                    summary.textContent = "无法读取会员信息，请检查浏览器存储设置。";
+                    next.hidden = true;
+                }
+            }
+
+            cards.forEach((card, index) => {
+                card.querySelector("button").onclick = () => {
                     if (!currentUser()) {
-                        location.href = "profile.html?from=plans";
+                        location.href = "profile.html?from=plans" + (query ? "&" + query : "");
                         return;
                     }
-                    const plan = button.closest("article").querySelector("h2").textContent;
-                    const price = prices[index];
-                    if (!confirm("确认模拟充值 " + plan + " ¥" + price + "？")) return;
+
+                    const plan = memberPlans[index];
+                    if (!confirm("模拟开通「" + plan.title + "」¥" + plan.price + "？不实际扣款。新方案会替换原方案，有效期或次数不会累加。")) return;
+
                     try {
-                        save("membership", { plan, price });
-                        message.textContent = plan + "模拟充值成功，可在会员中心查看。";
+                        save("membership", activateMembership(plan));
+                        message.textContent = plan.title + "模拟开通成功。";
+                        showPlan();
+                        if (!next.hidden) next.focus();
                     } catch {
                         message.textContent = "保存失败，请检查浏览器存储设置。";
                     }
                 };
             });
+            showPlan();
+            window.addEventListener("pageshow", showPlan);
+            window.addEventListener("storage", showPlan);
         });
     </script>
     <footer>力健健身 · 大连星海广场馆</footer>

@@ -279,6 +279,16 @@
                 margin-left: 0;
             }
         }
+        .booking-state {
+            display: inline-block;
+            margin-left: 0.6em;
+            padding: 0.1em 0.5em;
+            border: 1px solid #bbf32e;
+            border-radius: 1em;
+            color: #bbf32e;
+            font-size: 0.65em;
+            vertical-align: middle;
+        }
     </style>
     <script src="js/fitness.js" defer></script>
 </head>
@@ -296,7 +306,7 @@
     <main>
         <div class="crumb"><a href="index.html">首页</a> / 课程排期</div>
         <h1>课程排期</h1>
-        <p>大连星海广场馆 · 未来七天精选团课</p>
+        <p>大连星海广场馆 · 未来七天团课 · 可按星期筛选</p>
         <div class="row" aria-label="按上课日筛选">
             <button type="button" aria-pressed="true">全部</button>
             <button type="button" aria-pressed="false">周一</button>
@@ -306,71 +316,78 @@
             <button type="button" aria-pressed="false">周五</button>
             <button type="button" aria-pressed="false">周六</button>
         </div>
-        <section aria-label="课程场次">
-            <article data-id="strength" data-day="周一">
-                <img src="images/周启峰-力量训练.jpg" alt="" loading="lazy">
-                <div>
-                    <small><time></time> · 18:30</small>
-                    <h2>力量基础</h2>
-                    <p>周启峰 · 力量区</p>
-                </div>
-                <a class="button" href="detail.html?course=strength" aria-label="查看力量基础详情">课程详情 →</a>
-            </article>
-            <article data-id="boxing" data-day="周二">
-                <img src="images/陈锐-拳击.jpg" alt="" loading="lazy">
-                <div>
-                    <small><time></time> · 18:00</small>
-                    <h2>拳击步法</h2>
-                    <p>陈锐 · 搏击区</p>
-                </div>
-                <a class="button" href="detail.html?course=boxing" aria-label="查看拳击步法详情">课程详情 →</a>
-            </article>
-            <article data-id="yoga" data-day="周三">
-                <img src="images/林舒宁-瑜伽.jpg" alt="" loading="lazy">
-                <div>
-                    <small><time></time> · 19:00</small>
-                    <h2>流动瑜伽</h2>
-                    <p>林舒宁 · 身心教室</p>
-                </div>
-                <a class="button" href="detail.html?course=yoga" aria-label="查看流动瑜伽详情">课程详情 →</a>
-            </article>
-            <article data-id="pilates" data-day="周四">
-                <img src="images/沈若琳-普拉提.jpg" alt="" loading="lazy">
-                <div>
-                    <small><time></time> · 18:30</small>
-                    <h2>核心普拉提</h2>
-                    <p>沈若琳 · 身心教室</p>
-                </div>
-                <a class="button" href="detail.html?course=pilates" aria-label="查看核心普拉提详情">课程详情 →</a>
-            </article>
-            <article data-id="hiit" data-day="周五">
-                <img src="images/赵劲松-HIIT.jpg" alt="" loading="lazy">
-                <div>
-                    <small><time></time> · 19:30</small>
-                    <h2>间歇体能</h2>
-                    <p>赵劲松 · 综合训练区</p>
-                </div>
-                <a class="button" href="detail.html?course=hiit" aria-label="查看间歇体能详情">课程详情 →</a>
-            </article>
-            <article data-id="cycle" data-day="周六">
-                <img src="images/许晨曦-动感单车.jpg" alt="" loading="lazy">
-                <div>
-                    <small><time></time> · 10:00</small>
-                    <h2>节奏骑行</h2>
-                    <p>许晨曦 · 单车房</p>
-                </div>
-                <a class="button" href="detail.html?course=cycle" aria-label="查看节奏骑行详情">课程详情 →</a>
-            </article>
-        </section>
+        <section id="sessions" aria-label="课程场次"></section>
     </main>
     <footer>力健健身 · 大连星海广场馆</footer>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const rows = [...document.querySelectorAll("article")];
-            for (const row of rows) {
-                const item = courses.find(entry => entry.id === row.dataset.id);
-                row.querySelector("time").textContent = nextDate(item) + " " + weekday(item.day);
+            const list = document.querySelector("#sessions");
+            const rows = courses.map(item => {
+                const row = document.createElement("article");
+                const date = nextDate(item);
+                row.dataset.id = item.id;
+                row.dataset.day = weekday(item.day);
+                row.dataset.date = date;
+                row.dataset.start = classTime(date, item);
+
+                const photo = document.createElement("img");
+                photo.src = portrait(item);
+                photo.alt = "";
+                photo.loading = "lazy";
+
+                const info = document.createElement("div");
+                const when = document.createElement("small");
+                const time = document.createElement("time");
+                time.textContent = date + " " + weekday(item.day) + " · " + item.time;
+                time.dateTime = date + "T" + item.time;
+                when.append(time);
+
+                const title = document.createElement("h2");
+                title.textContent = item.title;
+                const coach = document.createElement("p");
+                coach.textContent = item.coach + " · " + item.room;
+                const level = document.createElement("small");
+                level.textContent = courseLevels[item.id];
+                info.append(when, title, coach, level);
+
+                const link = document.createElement("a");
+                link.className = "button";
+                link.href = "detail.html?" + sessionQuery(item, date);
+                link.setAttribute("aria-label", "查看" + item.title + "详情");
+                link.textContent = "课程详情 →";
+                row.append(photo, info, link);
+                return row;
+            });
+            let bookings = [];
+
+            function showBookingState() {
+                try {
+                    bookings = currentUser() ? readSaved("bookings", []) : [];
+                } catch {
+                    bookings = [];
+                }
+
+                for (const row of rows) {
+                    let badge = row.querySelector(".booking-state");
+                    if (!badge) {
+                        badge = document.createElement("span");
+                        badge.className = "booking-state";
+                        badge.textContent = "已预约";
+                        row.querySelector("h2").append(badge);
+                    }
+                    badge.hidden = !bookings.some(item =>
+                        item.course === row.dataset.id && item.date === row.dataset.date
+                    );
+                }
             }
+
+            // “全部”按真实开课时间排序，星期按钮继续用来筛选。
+            rows.sort((a, b) => Number(a.dataset.start) - Number(b.dataset.start));
+            for (const row of rows) list.append(row);
+            showBookingState();
+            window.addEventListener("pageshow", showBookingState);
+            window.addEventListener("storage", showBookingState);
+
             const filters = document.querySelectorAll("main button");
             for (const filter of filters) {
                 filter.onclick = () => {

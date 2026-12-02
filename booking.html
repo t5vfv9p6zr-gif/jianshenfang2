@@ -280,48 +280,122 @@
                 <p id="room"></p>
                 <a class="button" href="schedule.html">重新选择场次</a>
             </section>
-            <form class="panel">
+            <form class="panel" id="booking-form" hidden>
                 <h2>预约人信息</h2>
                 <label>称呼<input id="name" required maxlength="24" autocomplete="given-name"></label>
-                <p>预约记录保存在当前浏览器，可在“我的”中查看或取消。</p>
+                <p>仅有效会员可预约。演示记录保存在当前浏览器。</p>
                 <button class="primary">确认预约</button>
-                <p id="status" role="status"></p>
-                <a id="mine" class="button" href="profile.html" hidden>查看我的预约 →</a>
             </form>
+            <section class="panel" id="booking-feedback" hidden>
+                <p id="status" role="status"></p>
+                <a id="booking-next" class="button" hidden></a>
+                <a id="mine" class="button" href="profile.html" hidden>查看我的预约 →</a>
+            </section>
         </div>
     </main>
     <footer>力健健身 · 大连星海广场馆</footer>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const date = nextDate(course);
-            document.querySelector("#title").textContent = course.title;
-            document.querySelector("#session").textContent = date + " · " + course.time + " · 45 分钟";
-            document.querySelector("#room").textContent = course.room + " / " + course.coach;
-            const name = document.querySelector("#name");
+            const selected = courses.find(item => item.id === params.get("course"));
+            const form = document.querySelector("#booking-form");
+            const feedback = document.querySelector("#booking-feedback");
             const status = document.querySelector("#status");
-            try {
-                name.value = readSaved("name", "");
-            } catch {
-                status.textContent = "浏览器存储不可用，请使用允许本地存储的浏览器。";
+            const next = document.querySelector("#booking-next");
+            const mine = document.querySelector("#mine");
+            const name = document.querySelector("#name");
+
+            function showMessage(message, label, href) {
+                feedback.hidden = false;
+                status.textContent = message;
+                next.hidden = !href;
+                if (href) {
+                    next.textContent = label;
+                    next.href = href;
+                }
             }
-            document.querySelector("form").onsubmit = event => {
+
+            if (!selected) {
+                document.querySelector("#title").textContent = "请先选择场次";
+                showMessage("未找到要预约的课程。", "返回课程排期", "schedule.html");
+                return;
+            }
+
+            const date = selectedDate(selected);
+            if (!date) {
+                document.querySelector("#title").textContent = selected.title;
+                showMessage("预约日期无效，请重新选择场次。", "返回课程排期", "schedule.html");
+                return;
+            }
+            const query = sessionQuery(selected, date);
+            const startsAt = classTime(date, selected);
+            document.querySelector("#title").textContent = selected.title;
+            document.querySelector("#session").textContent = date + " · " + selected.time + " · 45 分钟";
+            document.querySelector("#room").textContent = selected.room + " / " + selected.coach;
+
+            function checkEligibility() {
+                if (startsAt <= Date.now()) {
+                    showMessage("这场课已开始，请重新选择场次。", "返回课程排期", "schedule.html");
+                    return null;
+                }
+
+                if (!currentUser()) {
+                    showMessage("首次预约可先注册；已有账号请登录。我们会保留你选中的场次。", "注册或登录后继续", "profile.html?from=booking&" + query);
+                    return null;
+                }
+
+                const bookings = readSaved("bookings", []);
+                const exists = bookings.some(item => item.course === selected.id && item.date === date);
+                if (exists) {
+                    showMessage("你已经预约了这一场。");
+                    mine.hidden = false;
+                    return null;
+                }
+
+                const membership = readSaved("membership", null);
+                const problem = memberStatus(membership, bookings, startsAt);
+                if (problem) {
+                    showMessage(problem, "查看会员方案", "plans.html?" + query);
+                    return null;
+                }
+                return { bookings, membership };
+            }
+
+            try {
+                if (!checkEligibility()) return;
+                name.value = readSaved("name", "");
+                form.hidden = false;
+            } catch {
+                showMessage("无法读取浏览器存储，请检查浏览器设置。");
+            }
+
+            form.onsubmit = event => {
                 event.preventDefault();
                 if (!name.value.trim()) {
-                    status.textContent = "请填写预约人称呼。";
+                    showMessage("请填写预约人称呼。");
                     name.focus();
                     return;
                 }
+
                 try {
-                    const records = readSaved("bookings", []);
-                    const exists = records.some(item => item.course === course.id && item.date === date);
-                    if (!exists) {
-                        records.push({ course: course.id, date, name: name.value.trim() });
-                        save("bookings", records);
+                    // 提交时再检查一次，避免只靠页面展示控制。
+                    const result = checkEligibility();
+                    if (!result) {
+                        form.hidden = true;
+                        return;
                     }
-                    status.textContent = exists ? "你已经预约了这一场。" : "预约成功，请提前十分钟签到。";
-                    document.querySelector("#mine").hidden = false;
+
+                    result.bookings.push({
+                        course: selected.id,
+                        date,
+                        name: name.value.trim(),
+                        membershipId: result.membership.id
+                    });
+                    save("bookings", result.bookings);
+                    form.hidden = true;
+                    showMessage("演示预约已保存，不是实际订位。");
+                    mine.hidden = false;
                 } catch {
-                    status.textContent = "保存失败，请检查浏览器存储设置后重试。";
+                    showMessage("保存失败，请检查浏览器存储设置。");
                 }
             };
         });

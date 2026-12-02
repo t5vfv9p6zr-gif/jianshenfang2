@@ -267,6 +267,7 @@
         <h1>我的会员中心</h1>
         <form class="panel" id="login-form" hidden>
     <h2>登录会员中心</h2>
+    <p id="pending-session" hidden></p>
     <p>课程项目演示，请使用专用密码。</p>
     <label>账号<input id="username" required pattern="[A-Za-z0-9_]{3,24}" title="3–24位字母、数字或下划线" autocomplete="username"></label>
     <label>密码<input id="password" type="password" required minlength="6" maxlength="72" autocomplete="current-password"></label>
@@ -297,6 +298,16 @@
         document.addEventListener("DOMContentLoaded", () => {
             const message = document.querySelector("#message");
             const login = document.querySelector("#login-form");
+
+            const selected = courses.find(item => item.id === params.get("course"));
+            const from = params.get("from");
+            const date = selected ? selectedDate(selected) : null;
+            const query = date ? sessionQuery(selected, date) : "";
+            if (date && (from === "booking" || from === "plans")) {
+                const pending = document.querySelector("#pending-session");
+                pending.textContent = "已为你保留所选场次：" + selected.title + " · " + date + " " + selected.time + "。没有账号？点「注册并登录」。";
+                pending.hidden = false;
+            }
             const user = currentUser();
             if (!user) {
                 login.hidden = false;
@@ -319,7 +330,18 @@
                             return;
                         }
                         sessionStorage.setItem("lijian.user", username);
-                        location.href = params.get("from") === "plans" ? "plans.html" : "profile.html";
+                        if (from === "booking" && query) {
+                            const startsAt = classTime(date, selected);
+                            const bookings = readSaved("bookings", []);
+                            const booked = bookings.some(item => item.course === selected.id && item.date === date);
+                            const needsPlan = !booked && startsAt > Date.now() &&
+                                memberStatus(readSaved("membership", null), bookings, startsAt);
+                            location.href = (needsPlan ? "plans.html?" : "booking.html?") + query;
+                        } else if (from === "plans") {
+                            location.href = "plans.html" + (query ? "?" + query : "");
+                        } else {
+                            location.href = "profile.html";
+                        }
                     } catch {
                         message.textContent = "登录失败，请使用 Live Server 打开项目并检查浏览器存储设置。";
                     }
@@ -327,9 +349,7 @@
                 return;
             }
             document.querySelector("#member").hidden = false;
-            const membership = readSaved("membership", null);
-            document.querySelector("#member-info").textContent = user + " · " +
-                (membership ? "当前方案：" + membership.plan + " · 最近充值 ¥" + membership.price : "暂未充值会员方案");
+            const memberInfo = document.querySelector("#member-info");
             document.querySelector("#logout").onclick = () => {
                 sessionStorage.removeItem("lijian.user");
                 location.href = "profile.html";
@@ -339,6 +359,8 @@
             function render() {
                 const list = document.querySelector("#records");
                 const records = readSaved("bookings", []);
+                const membership = readSaved("membership", null);
+                memberInfo.textContent = user + " · " + memberSummary(membership, records);
                 list.replaceChildren();
                 if (!records.length) list.textContent = "暂无预约，选一节喜欢的课程开始吧。";
                 for (const record of records) {
@@ -350,8 +372,11 @@
                     const detail = document.createElement("p");
                     detail.textContent = [record.date, item.time, item.room, record.name].join(" · ");
                     const cancel = document.createElement("button");
-                    cancel.textContent = "取消预约";
+                    const started = classTime(record.date, item) <= Date.now();
+                    cancel.disabled = started;
+                    cancel.textContent = started ? "场次已开始" : "取消预约";
                     cancel.onclick = () => {
+                        if (classTime(record.date, item) <= Date.now()) return;
                         if (!confirm("确定取消这场" + item.title + "吗？")) return;
                         try {
                             const latest = readSaved("bookings", []);
